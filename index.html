@@ -1,84 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BYBIT LITE - Abuja P2P</title>
-<style>
-body{margin:0;font-family:Inter,system-ui;background:#0a0e13;color:#fff}
-header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#151a21;position:sticky;top:0;z-index:10}
-.logo{color:#ffb700;font-weight:900;font-size:18px}
-.card{background:#151a21;margin:12px;border-radius:16px;padding:16px}
-.bal{font-size:24px;font-weight:800}
-.small{opacity:.6;font-size:12px}
-.btn{padding:14px 18px;border-radius:10px;border:0;font-weight:800;cursor:pointer;width:100%;margin-top:8px;font-size:14px}
-.buy{background:#ffb700;color:#000}
-.pay{background:#00c087;color:#fff}
-.whatsapp{background:#25D366;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
-.input{width:100%;padding:14px;background:#0a0e13;border:1px solid #2a3441;border-radius:10px;color:#fff;margin:8px 0;box-sizing:border-box}
-.tab{display:flex;gap:8px;margin:10px 0}
-.tab div{padding:8px 16px;border-radius:20px;background:#1e252f;cursor:pointer;font-size:13px}
-.active{background:#ffb700!important;color:#000!important;font-weight:700}
-.fee-box{background:#0a0e13;border:1px dashed #ffb700;border-radius:10px;padding:12px;margin:10px 0}
-.admin{background:linear-gradient(135deg,#1a2a1a,#151a21);border:1px solid #00c087}
-.pay-box{background:#1a2315;border:1px solid #ffb700;padding:12px;border-radius:12px;margin:10px 0}
-.upload{border:2px dashed #2a3441;border-radius:10px;padding:20px;text-align:center;margin:10px 0;cursor:pointer}
-</style>
-</head>
-<body>
-<header><div class="logo">BYBIT LITE ABUJA</div><div style="font-size:12px">LIVE • Manual</div></header>
-
-<div class="card admin">
-<h3 style="margin:0;color:#00c087">💰 YOUR EARNINGS (Owner Only)</h3>
-<div style="display:flex;justify-content:space-between;margin-top:10px">
-<div><div class="small">Wallet Balance</div><div class="bal" id="myBal">$12,450.00</div></div>
-<div><div class="small">Fees Today (0.10%)</div><div class="bal" style="color:#ffb700" id="feeBal">$0.00</div></div>
-</div>
-<div class="small" id="feeCount">0 conversions today - No BVN needed!</div>
-</div>
-
-<div class="card">
-<h3 style="margin:0">₦ Naira ↔ USDT (0.10% Fee)</h3>
-<div class="small">Manual P2P - Abuja Fast</div>
-<div class="tab"><div class="active" id="t1" onclick="setMode('ngn2usdt')">NGN → USDT</div><div id="t2" onclick="setMode('usdt2ngn')">USDT → NGN</div></div>
-<input class="input" type="number" id="ngnInput" placeholder="Enter Naira e.g 10000" oninput="calc()">
-<div class="fee-box">
-<div style="display:flex;justify-content:space-between"><span class="small">Amount:</span><span id="showAmt">--</span></div>
-<div style="display:flex;justify-content:space-between"><span class="small">Your 0.10% Fee:</span><span style="color:#ffb700" id="showFee">--</span></div>
-<div style="display:flex;justify-content:space-between;font-weight:700"><span>User Gets:</span><span id="showUser" style="color:#00c087">--</span></div>
-</div>
-
-<div class="pay-box">
-<div style="font-weight:800;color:#ffb700">📱 PAY TO (Change this number for your Opay):</div>
-<div style="font-size:20px;font-weight:900;margin:6px 0" id="payNumber">08012345678 - OPay - Sharpnetwork</div>
-<div class="small">After paying, upload proof below</div>
-</div>
-
-<input class="input" type="text" id="usdtOutput" readonly placeholder="Result after calculation">
-<div class="upload" onclick="document.getElementById('file').click()">
-<div>📤 Click to Upload Payment Proof</div>
-<div class="small">Screenshot of Opay transfer</div>
-<input type="file" id="file" hidden onchange="fileUp(this)">
-<div id="fileName" style="color:#00c087;margin-top:6px"></div>
-</div>
-<button class="btn pay" onclick="doConvert()">✅ I Have Paid - Confirm & Add Fee</button>
-<a id="waLink" class="btn whatsapp" href="#" target="_blank">💬 Chat on WhatsApp to Confirm Faster</a>
-<div class="small" style="margin-top:8px;text-align:center">Live Rate: ₦1650/$1 • No BVN • Manual P2P • Abuja</div>
-</div>
-
-<div class="card">
-<h3 style="margin:0 0 10px">📜 Recent Orders</h3>
-<div id="history"><div class="small">No orders yet - Start with your first customer!</div></div>
-</div>
-
 <script>
-// ===== EDIT HERE - PUT YOUR REAL NUMBER =====
-const MY_OPAY_NUMBER = "09026116187 - OPay - Sharpnetwork"; // <-- CHANGE AM!
-const MY_WHATSAPP = "2349026116187"; // <-- Your WhatsApp with country code, no +
+// ===== YOUR REAL NUMBERS =====
+const MY_OPAY_NUMBER = "09026116187 - OPay - Sharpnetwork";
+const MY_WHATSAPP = "2349026116187"; // Your WhatsApp - I don correct am for you
 // =============================================
 
 document.getElementById('payNumber').textContent = MY_OPAY_NUMBER;
-document.getElementById('waLink').href = `https://wa.me/${MY_WHATSAPP}?text=Hello! I just paid for USDT on Bybit Lite`;
 
 let mode='ngn2usdt', rate=1650, feeRate=0.001;
 let myBalance=12450, totalFees=0, conversions=0, calcData=null, hasProof=false;
@@ -91,18 +17,23 @@ function calc(){
  if(!v){document.getElementById('showAmt').textContent='--';return;}
  if(mode=='ngn2usdt'){
   let usdt=v/rate, fee=usdt*feeRate, userGets=usdt-fee;
-  calcData={type:'NGN->USDT', input:v, fee:fee, userGets:userGets};
+  calcData={type:'NGN->USDT', input:v, fee:fee, userGets:userGets, naira:v};
   document.getElementById('showAmt').textContent=v.toLocaleString()+' NGN = '+usdt.toFixed(2)+' USDT';
   document.getElementById('showFee').textContent=fee.toFixed(4)+' USDT (₦'+(fee*rate).toFixed(0)+')';
   document.getElementById('showUser').textContent=userGets.toFixed(2)+' USDT';
   document.getElementById('usdtOutput').value='Pay ₦'+v.toLocaleString()+' → Get '+userGets.toFixed(2)+' USDT';
  } else {
   let ngn=v*rate, feeUsdt=v*feeRate, feeN=v*feeRate*rate, userGetsN=ngn-feeN;
-  calcData={type:'USDT->NGN', input:v, fee:feeUsdt, userGets:userGetsN};
+  calcData={type:'USDT->NGN', input:v, fee:feeUsdt, userGets:userGetsN, naira:userGetsN};
   document.getElementById('showAmt').textContent=v+' USDT = ₦'+ngn.toLocaleString();
   document.getElementById('showFee').textContent=feeUsdt.toFixed(4)+' USDT';
   document.getElementById('showUser').textContent='₦'+userGetsN.toLocaleString();
   document.getElementById('usdtOutput').value='Send '+v+' USDT → Get ₦'+userGetsN.toLocaleString();
+ }
+ // Update WhatsApp link automatically
+ if(calcData){
+  let msg = `Hello Boss! I just paid *₦${calcData.naira.toLocaleString()}* to your OPay ${MY_OPAY_NUMBER} for ${calcData.userGets.toFixed(2)} USDT. I don upload proof for site. Abeg confirm and send my USDT!`;
+  document.getElementById('waLink').href = `https://wa.me/${MY_WHATSAPP}?text=${encodeURIComponent(msg)}`;
  }
 }
 function fileUp(input){
@@ -111,15 +42,25 @@ function fileUp(input){
 function doConvert(){
  if(!calcData){alert('Enter amount first');return;}
  if(!hasProof){alert('Please upload payment proof first!');return;}
+ 
+ // Save earnings
  myBalance+=calcData.fee; totalFees+=calcData.fee; conversions++;
  localStorage.setItem('lite_bal',myBalance); localStorage.setItem('lite_fee',totalFees); localStorage.setItem('lite_count',conversions);
+ 
+ // Add to history
  let h=document.getElementById('history'); let div=document.createElement('div'); div.style.cssText='background:#1e252f;border-radius:8px;padding:10px;margin-top:8px;display:flex;justify-content:space-between';
  div.innerHTML='<div><b>'+calcData.type+' - ₦'+calcData.input.toLocaleString()+'</b><br><span class=small>'+new Date().toLocaleTimeString()+' • Proof uploaded</span></div><div style=text-align:right><span style=color:#ffb700>+'+calcData.fee.toFixed(4)+' fee</span><br><span class=small>Check WhatsApp</span></div>'; h.prepend(div);
  if(h.children.length>1 && h.children[1].textContent.includes('No orders')) h.children[1].remove();
- updateUI(); alert('✅ Order Received! Check your WhatsApp - Customer paid! Fee '+calcData.fee.toFixed(4)+' USDT added! Now send USDT to customer manually.');
+ updateUI();
+ 
+ // AUTOMATIC WHATSAPP - THIS IS THE MAGIC!
+ let autoMsg = `🔔 NEW ORDER ALERT!\n\n💰 Amount Paid: ₦${calcData.naira.toLocaleString()}\n🏦 To: ${MY_OPAY_NUMBER}\n👤 Customer Wants: ${calcData.userGets.toFixed(2)} USDT\n📎 Proof: Uploaded on site\n\nBoss, abeg check your OPay app now to confirm! Customer dey wait for WhatsApp!`;
+ let waUrl = `https://wa.me/${MY_WHATSAPP}?text=${encodeURIComponent(autoMsg)}`;
+ 
+ alert('✅ Order Received! Opening WhatsApp to notify you now...');
+ window.open(waUrl, '_blank'); // This go automatically open your WhatsApp with full details!
+ 
  hasProof=false; document.getElementById('fileName').textContent='';
 }
-function updateUI(){document.getElementById('myBal').textContent='$'+myBalance.toFixed(2);document.getElementById('feeBal').textContent='$'+totalFees.toFixed(4);document.getElementById('feeCount').textContent=conversions+' orders today - No BVN • Manual Mode';}
+function updateUI(){document.getElementById('myBal').textContent='$'+myBalance.toFixed(2);document.getElementById('feeBal').textContent='$'+totalFees.toFixed(4);document.getElementById('feeCount').textContent=conversions+' orders today - Auto WhatsApp ON ✅';}
 </script>
-</body>
-</html>and 
