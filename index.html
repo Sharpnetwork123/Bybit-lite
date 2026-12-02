@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bybit Lite - Sharpnetwork P2P</title>
+<title>Sharpnetwork P2P</title>
 <style>
 body{background:#0f141e;color:white;font-family:sans-serif;padding:15px}
 .box{background:#1e252f;border-radius:12px;padding:15px;margin-bottom:15px}
@@ -15,10 +15,10 @@ button{width:100%;padding:14px;border-radius:8px;border:none;font-weight:800;cur
 </head>
 <body>
 
-<h2 style="color:#ffb700">🟡 Bybit Lite P2P</h2>
+<h2 style="color:#ffb700">🟡 Sharpnetwork P2P</h2>
 <div class="box" style="display:flex;justify-content:space-between">
-<div><span class="small">My Balance</span><br><b id="myBal">$0</b></div>
-<div><span class="small">Today Fees</span><br><b id="feeBal" style="color:#ffb700">$0</b></div>
+<div><span class="small">My USDT Balance</span><br><b id="myBal">$100</b></div>
+<div><span class="small">Today Profit</span><br><b id="feeBal" style="color:#ffb700">$0</b></div>
 </div>
 
 <div class="box">
@@ -27,8 +27,11 @@ button{width:100%;padding:14px;border-radius:8px;border:none;font-weight:800;cur
 <button id="t2" onclick="setMode('usdt2ngn')">USDT → NGN</button>
 </div>
 
-<p class="small" style="margin-top:12px">Amount to Sell</p>
+<p class="small">Amount to Sell</p>
 <input id="ngnInput" type="number" placeholder="e.g. 10000" oninput="calc()">
+
+<p class="small">Customer Wallet Address (USDT TRC20 / Bybit UID)</p>
+<input id="walletAddr" placeholder="Paste customer wallet address here e.g. TQ... or Bybit UID">
 
 <div style="background:#121a26;border-radius:8px;padding:10px;margin-top:8px">
 <div style="display:flex;justify-content:space-between"><span class="small">You Pay / You Get</span><b id="showAmt" style="color:#ffb700">--</b></div>
@@ -37,36 +40,26 @@ button{width:100%;padding:14px;border-radius:8px;border:none;font-weight:800;cur
 </div>
 
 <div style="background:#2a3441;border:1px dashed #ffb700;border-radius:8px;padding:12px;margin-top:12px">
-<div style="font-weight:800;color:#ffb700">📱 PAY TO - OPay Transfer:</div>
-<div id="payNumber" style="font-size:18px;font-weight:800;margin:6px 0">09026116187 - OPay - Sharpnetwork</div>
-<input id="usdtOutput" readonly style="background:#121a26">
-<p class="small">⚠️ Send exactly and upload proof</p>
+<div style="font-weight:800;color:#ffb700">📱 PAY TO - OPay:</div>
+<div style="font-size:18px;font-weight:800;margin:6px 0">09026116187 - Sharpnetwork</div>
+<div class="small">BTC Real Price: $60,364 ≈ ₦99.6M | USDT Rate: ₦1650</div>
 <input type="file" id="proofFile" style="display:none" onchange="fileUp(this)">
 <button onclick="document.getElementById('proofFile').click()" style="background:#2a3441;border:1px solid #ffb700;color:#ffb700">📎 Upload Payment Proof</button>
 <div id="fileName" class="small" style="color:#00ff88"></div>
 </div>
 
-<button onclick="doConvert()" style="background:#ffb700;color:black">✅ I Have Paid - Notify on WhatsApp</button>
+<button onclick="doConvert()" style="background:#ffb700;color:black">✅ I Have Paid - Send USDT</button>
 <a id="waLink" href="https://wa.me/2349026116187" target="_blank" style="display:block;text-align:center;margin-top:10px;color:#25D366;text-decoration:none;font-weight:800">💬 Chat on WhatsApp</a>
-
-<!-- NEW INVITE BUTTON - OPTION C -->
-<button onclick="inviteFriends()" style="background:#1e252f;border:1px solid #25D366;color:#25D366;margin-top:8px">🎁 Invite Friends - Share & Earn Trust</button>
-
-<div class="small" id="feeCount" style="text-align:center;margin-top:6px">0 orders - Auto WhatsApp ON</div>
+<button onclick="inviteFriends()" style="background:#1e252f;border:1px solid #25D366;color:#25D366;margin-top:8px">🎁 Invite Friends</button>
+<div class="small" id="feeCount" style="text-align:center;margin-top:6px">0 orders</div>
 </div>
 
-<div class="box">
-<b>Live Orders / History</b>
-<div id="history"><div class="small" style="text-align:center;padding:20px">No orders yet</div></div>
-</div>
+<div class="box"><b>Live Orders</b><div id="history"><div class="small" style="text-align:center;padding:20px">No orders yet</div></div></div>
 
 <script>
-const MY_OPAY_NUMBER = "09026116187 - OPay - Sharpnetwork";
-const MY_WHATSAPP = "2349026116187";
-document.getElementById('payNumber').textContent = MY_OPAY_NUMBER;
-
+const MY_WHATSAPP="2349026116187";
 let mode='ngn2usdt', rate=1650, feeRate=0.001;
-let myBalance=12450, totalFees=0, conversions=0, calcData=null, hasProof=false;
+let myBalance=100, totalFees=0, conversions=0, calcData=null, hasProof=false;
 if(localStorage.getItem('lite_bal')){myBalance=parseFloat(localStorage.getItem('lite_bal')); totalFees=parseFloat(localStorage.getItem('lite_fee')||0); conversions=parseInt(localStorage.getItem('lite_count')||0);}
 updateUI();
 
@@ -78,43 +71,33 @@ function calc(){
   let usdt=v/rate, fee=usdt*feeRate, userGets=usdt-fee;
   calcData={type:'NGN->USDT', input:v, fee:fee, userGets:userGets, naira:v};
   document.getElementById('showAmt').textContent=v.toLocaleString()+' NGN = '+usdt.toFixed(2)+' USDT';
-  document.getElementById('showFee').textContent=fee.toFixed(4)+' USDT';
-  document.getElementById('showUser').textContent=userGets.toFixed(2)+' USDT';
-  document.getElementById('usdtOutput').value='Pay ₦'+v.toLocaleString()+' → Get '+userGets.toFixed(2)+' USDT';
+  document.getElementById('showFee').textContent=fee.toFixed(4)+' USDT'; document.getElementById('showUser').textContent=userGets.toFixed(2)+' USDT';
  } else {
   let ngn=v*rate, feeUsdt=v*feeRate, userGetsN=ngn-v*feeRate*rate;
   calcData={type:'USDT->NGN', input:v, fee:feeUsdt, userGets:userGetsN, naira:userGetsN};
   document.getElementById('showAmt').textContent=v+' USDT = ₦'+ngn.toLocaleString();
-  document.getElementById('showFee').textContent=feeUsdt.toFixed(4)+' USDT';
-  document.getElementById('showUser').textContent='₦'+userGetsN.toLocaleString();
-  document.getElementById('usdtOutput').value='Send '+v+' USDT → Get ₦'+userGetsN.toLocaleString();
+  document.getElementById('showFee').textContent=feeUsdt.toFixed(4)+' USDT'; document.getElementById('showUser').textContent='₦'+userGetsN.toLocaleString();
  }
 }
 function fileUp(input){if(input.files[0]){hasProof=true;document.getElementById('fileName').textContent='✅ '+input.files[0].name+' uploaded!';}}
 function doConvert(){
+ let wallet=document.getElementById('walletAddr').value;
  if(!calcData){alert('Enter amount first');return;}
+ if(!wallet){alert('Enter customer wallet address first!');return;}
  if(!hasProof){alert('Upload proof first!');return;}
- myBalance+=calcData.fee; totalFees+=calcData.fee; conversions++;
+ if(myBalance < calcData.userGets){alert('Insufficient USDT! You need '+calcData.userGets.toFixed(2)+' but you have $'+myBalance+'. Deposit more!');return;}
+ myBalance-=calcData.userGets; myBalance+=calcData.fee; totalFees+=calcData.fee; conversions++;
  localStorage.setItem('lite_bal',myBalance); localStorage.setItem('lite_fee',totalFees); localStorage.setItem('lite_count',conversions);
- let h=document.getElementById('history'); let div=document.createElement('div'); div.style.cssText='background:#1e252f;border-radius:8px;padding:10px;margin-top:8px;display:flex;justify-content:space-between';
- div.innerHTML='<div><b>'+calcData.type+' - ₦'+calcData.input.toLocaleString()+'</b><br><span class=small>'+new Date().toLocaleTimeString()+'</span></div><div style=text-align:right><span style=color:#ffb700>+'+calcData.fee.toFixed(4)+' fee</span><br><span class=small>WhatsApp sent</span></div>'; h.prepend(div);
+ let h=document.getElementById('history'); let div=document.createElement('div'); div.style.cssText='background:#1e252f;border-radius:8px;padding:10px;margin-top:8px;';
+ div.innerHTML='<div><b>'+calcData.type+' - ₦'+calcData.input.toLocaleString()+' → '+calcData.userGets.toFixed(2)+' USDT</b><br><span class=small>Wallet: '+wallet.slice(0,12)+'... | '+new Date().toLocaleTimeString()+'</span><br><span class=small style=color:#ffb700>Send '+calcData.userGets.toFixed(2)+' USDT to this address NOW!</span></div>'; h.prepend(div);
  if(h.children.length>1 && h.children[1].textContent.includes('No orders')) h.children[1].remove();
  updateUI();
- let autoMsg = `🔔 NEW ORDER!\nAmount: ₦${calcData.naira.toLocaleString()}\nTo: ${MY_OPAY_NUMBER}\nCustomer Wants: ${calcData.userGets.toFixed(2)} USDT\nBoss check OPay now!`;
+ let autoMsg=`🔔 NEW ORDER! Send USDT NOW!\nAmount: ${calcData.userGets.toFixed(2)} USDT\nTo Wallet: ${wallet}\nCustomer Paid: ₦${calcData.naira.toLocaleString()}\nFee: ${calcData.fee.toFixed(4)} USDT`;
  window.open(`https://wa.me/${MY_WHATSAPP}?text=${encodeURIComponent(autoMsg)}`, '_blank');
- hasProof=false; document.getElementById('fileName').textContent='';
+ document.getElementById('walletAddr').value=''; document.getElementById('ngnInput').value=''; hasProof=false; document.getElementById('fileName').textContent='';
 }
-function updateUI(){document.getElementById('myBal').textContent='$'+myBalance.toFixed(2);document.getElementById('feeBal').textContent='$'+totalFees.toFixed(4);document.getElementById('feeCount').textContent=conversions+' orders - Auto WhatsApp ON ✅';}
-
-// INVITE FUNCTION - NO MONEY COMOT
-function inviteFriends(){
-  let inviteText = `🔥 Sharpnetwork P2P - Fast NGN to USDT!\n\nI dey use this guy for Abuja, e fast die! OPay 09026116187\n\nCheck am here: https://bybit-lite.onrender.com\n\nLegit & fast!`;
-  if (navigator.share) {
-    navigator.share({title: 'Sharpnetwork P2P', text: inviteText, url: 'https://bybit-lite.onrender.com'});
-  } else {
-    window.open(`https://wa.me/?text=${encodeURIComponent(inviteText)}`, '_blank');
-  }
-}
+function updateUI(){document.getElementById('myBal').textContent='$'+myBalance.toFixed(2);document.getElementById('feeBal').textContent='$'+totalFees.toFixed(4);document.getElementById('feeCount').textContent=conversions+' orders - Balance: $'+myBalance.toFixed(2);}
+function inviteFriends(){let t=`🔥 Sharpnetwork P2P - Fast NGN to USDT!\nI dey use am for Abuja, OPay 09026116187\nhttps://bybit-lite.onrender.com`; window.open(`https://wa.me/?text=${encodeURIComponent(t)}`,'_blank');}
 </script>
 </body>
 </html>
