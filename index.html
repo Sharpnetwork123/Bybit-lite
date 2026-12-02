@@ -1,123 +1,124 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sharpnetwork P2P</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sharpnetwork P2P - AI Support</title>
 <style>
-body{background:#0f141e;color:white;font-family:sans-serif;padding:15px}
+body{background:#0f141e;color:white;font-family:sans-serif;padding:15px;padding-bottom:90px}
 .box{background:#1e252f;border-radius:12px;padding:15px;margin-bottom:15px}
 .active{background:#ffb700;color:black!important}
-input{width:100%;padding:12px;border-radius:8px;border:none;margin:8px 0;background:#2a3441;color:white}
+input,textarea{width:100%;padding:12px;border-radius:8px;border:none;margin:6px 0;background:#2a3441;color:white;box-sizing:border-box}
 button{width:100%;padding:14px;border-radius:8px;border:none;font-weight:800;cursor:pointer;margin-top:8px}
 .small{font-size:12px;color:#888}
 .priceBox{border:1px solid #ffb700;background:#121a26}
+#aiChat{position:fixed;bottom:20px;right:15px;width:300px;max-height:400px;background:#1e252f;border-radius:16px;box-shadow:0 10px 30px #000;display:none;flex-direction:column;z-index:9999;border:1px solid #ffb700}
+#aiMsgs{flex:1;overflow-y:auto;padding:12px;font-size:13px;max-height:280px}
+.ai-b{ background:#2a3441; padding:8px 10px; border-radius:10px; margin:6px 0; }
+.me-b{ background:#ffb700; color:black; padding:8px 10px; border-radius:10px; margin:6px 0; text-align:right; }
 </style>
 </head>
 <body>
+<h2 style="color:#ffb700">🟡 Sharpnetwork P2P + AI</h2>
 
-<h2 style="color:#ffb700">🟡 Sharpnetwork P2P</h2>
-
-<!-- PRICE CONTROL - NEW! -->
 <div class="box priceBox">
-<div style="display:flex;justify-content:space-between;align-items:center">
-<b style="color:#ffb700">⚙️ Your Selling Price</b>
-<span class="small" id="livePrice">Live: $60,364</span>
-</div>
-<div style="display:flex;gap:8px;margin-top:8px">
-<input id="myRate" type="number" value="1650" style="margin:0" placeholder="1650">
+<b style="color:#ffb700">⚙️ Your Rate</b>
+<div style="display:flex;gap:8px;margin-top:6px">
+<input id="myRate" type="number" value="1650" style="margin:0">
 <button onclick="updateRate()" style="width:80px;background:#ffb700;color:black;margin:0">UPDATE</button>
 </div>
-<div class="small" style="margin-top:6px">Current: ₦<span id="showRate">1650</span> = $1 USDT | BTC ≈ ₦<span id="showBtcPrice">99.6</span>M</div>
-<div class="small">Tip: 1650=small profit, 1680=medium, 1700=high profit</div>
+<div class="small">BTC Live: $59,594 | Your Price: ₦<span id="showRate">1650</span>/USDT</div>
 </div>
 
 <div class="box" style="display:flex;justify-content:space-between">
-<div><span class="small">My USDT Balance</span><br><b id="myBal">$100</b></div>
-<div><span class="small">Today Profit</span><br><b id="feeBal" style="color:#ffb700">$0</b></div>
+<div><span class="small">USDT Bal</span><br><b id="myBal">$100</b></div>
+<div><span class="small">Profit</span><br><b id="feeBal" style="color:#ffb700">$0</b></div>
 </div>
 
 <div class="box">
 <div style="display:flex;gap:8px">
-<button id="t1" class="active" onclick="setMode('ngn2usdt')">NGN → USDT</button>
-<button id="t2" onclick="setMode('usdt2ngn')">USDT → NGN</button>
+<button id="t1" class="active" onclick="setMode('ngn2usdt')">NGN→USDT</button>
+<button id="t2" onclick="setMode('usdt2ngn')">USDT→NGN</button>
 </div>
-
-<p class="small">Amount to Sell</p>
-<input id="ngnInput" type="number" placeholder="e.g. 10000" oninput="calc()">
-
-<p class="small">Customer Wallet Address (USDT TRC20 / Bybit UID)</p>
-<input id="walletAddr" placeholder="Paste customer wallet e.g. TQ... or UID">
-
+<p class="small">Amount</p>
+<input id="ngnInput" type="number" placeholder="10000" oninput="calc()">
+<p class="small">Customer Wallet (TRC20 / UID)</p>
+<input id="walletAddr" placeholder="TQ... or UID">
 <div style="background:#121a26;border-radius:8px;padding:10px;margin-top:8px">
-<div style="display:flex;justify-content:space-between"><span class="small">You Pay / You Get</span><b id="showAmt" style="color:#ffb700">--</b></div>
-<div style="display:flex;justify-content:space-between"><span class="small">Fee (0.1%)</span><span id="showFee">--</span></div>
+<div style="display:flex;justify-content:space-between"><span class="small">Rate</span><b id="showAmt" style="color:#ffb700">--</b></div>
+<div style="display:flex;justify-content:space-between"><span class="small">Fee</span><span id="showFee">--</span></div>
 <div style="display:flex;justify-content:space-between"><span class="small">Customer Gets</span><b id="showUser">--</b></div>
 </div>
-
 <div style="background:#2a3441;border:1px dashed #ffb700;border-radius:8px;padding:12px;margin-top:12px">
-<div style="font-weight:800;color:#ffb700">📱 PAY TO - OPay:</div>
-<div style="font-size:18px;font-weight:800;margin:6px 0">09026116187 - Sharpnetwork</div>
+<div style="font-weight:800;color:#ffb700">📱 PAY TO - OPay: 09026116187</div>
 <input type="file" id="proofFile" style="display:none" onchange="fileUp(this)">
 <button onclick="document.getElementById('proofFile').click()" style="background:#2a3441;border:1px solid #ffb700;color:#ffb700">📎 Upload Proof</button>
 <div id="fileName" class="small" style="color:#00ff88"></div>
 </div>
-
-<button onclick="doConvert()" style="background:#ffb700;color:black">✅ I Have Paid - Send USDT</button>
-<a id="waLink" href="https://wa.me/2349026116187" target="_blank" style="display:block;text-align:center;margin-top:10px;color:#25D366;text-decoration:none;font-weight:800">💬 WhatsApp</a>
+<button onclick="doConvert()" style="background:#ffb700;color:black">✅ Confirm Payment</button>
 </div>
 
-<script>
-let mode='ngn2usdt', rate=1650, feeRate=0.001;
-let myBalance=100, totalFees=0, conversions=0, calcData=null, hasProof=false;
-const REAL_BTC=60364;
-if(localStorage.getItem('lite_bal')){myBalance=parseFloat(localStorage.getItem('lite_bal')); totalFees=parseFloat(localStorage.getItem('lite_fee')||0); conversions=parseInt(localStorage.getItem('lite_count')||0);}
-if(localStorage.getItem('my_rate')){rate=parseFloat(localStorage.getItem('my_rate')); document.getElementById('myRate').value=rate;}
-updateUI();
-calcBtcPrice();
+<div class="box" style="border:1px solid #25D366">
+<b style="color:#25D366">🆘 AI Support 24/7</b>
+<div class="small">AI go answer customer first, if e no solve am, e go send to you</div>
+<button onclick="openAI()" style="background:#25D366;color:white">💬 Chat with AI Support</button>
+<a href="https://wa.me/2349026116187?text=Order%20Issue" style="display:block;text-align:center;margin-top:8px;color:#888;font-size:12px;text-decoration:none">Or chat human on WhatsApp</a>
+</div>
 
-function updateRate(){
- let newR=parseFloat(document.getElementById('myRate').value);
- if(!newR || newR<1000){alert('Enter correct rate e.g. 1650');return;}
- rate=newR; localStorage.setItem('my_rate', rate);
- calcBtcPrice(); calc();
- alert('Price updated to ₦'+rate+' per $1! All new orders go use this price.');
-}
-function calcBtcPrice(){
- document.getElementById('showRate').textContent=rate;
- let btcN=REAL_BTC*rate; document.getElementById('showBtcPrice').textContent=(btcN/1000000).toFixed(1);
-}
+<!-- AI CHAT WINDOW -->
+<div id="aiChat">
+<div style="background:#ffb700;color:black;padding:12px;border-radius:16px 16px 0 0;display:flex;justify-content:space-between;font-weight:800">
+<span>🤖 Sharp AI Support</span><span onclick="closeAI()" style="cursor:pointer">✖</span>
+</div>
+<div id="aiMsgs">
+<div class="ai-b">Hello! 👋 I be Sharpnetwork AI support. How I fit help you? <br><br>Common issues: <br>1️⃣ I paid, no USDT<br>2️⃣ How long?<br>3️⃣ Wrong wallet<br>Type your issue!</div>
+</div>
+<div style="padding:8px;display:flex;gap:6px">
+<input id="aiInput" placeholder="Type issue..." style="margin:0;padding:10px" onkeypress="if(event.key==='Enter')sendAI()">
+<button onclick="sendAI()" style="width:60px;margin:0;background:#ffb700;color:black">Send</button>
+</div>
+</div>
+
+<button onclick="openAI()" style="position:fixed;bottom:20px;right:20px;width:60px;height:60px;border-radius:50%;background:#ffb700;color:black;font-size:24px;box-shadow:0 4px 20px #000;z-index:9998">🤖</button>
+
+<script>
+let mode='ngn2usdt', rate=1650, feeRate=0.001, myBalance=100, totalFees=0, calcData=null, hasProof=false;
+if(localStorage.getItem('lite_bal')){myBalance=parseFloat(localStorage.getItem('lite_bal')); totalFees=parseFloat(localStorage.getItem('lite_fee')||0);}
+if(localStorage.getItem('my_rate')){rate=parseFloat(localStorage.getItem('my_rate')); document.getElementById('myRate').value=rate;}
+document.getElementById('showRate').textContent=rate;
+document.getElementById('myBal').textContent='$'+myBalance.toFixed(2);
+document.getElementById('feeBal').textContent='$'+totalFees.toFixed(4);
+
+function updateRate(){let r=parseFloat(document.getElementById('myRate').value); if(!r||r<1000){alert('Invalid');return;} rate=r; localStorage.setItem('my_rate',rate); document.getElementById('showRate').textContent=rate; calc(); alert('Rate updated to ₦'+rate);}
 function setMode(m){mode=m;document.getElementById('t1').className=m=='ngn2usdt'?'active':'';document.getElementById('t2').className=m=='usdt2ngn'?'active':'';calc();}
-function calc(){
- let v=parseFloat(document.getElementById('ngnInput').value)||0;
- if(!v){document.getElementById('showAmt').textContent='--';return;}
- if(mode=='ngn2usdt'){
-  let usdt=v/rate, fee=usdt*feeRate, userGets=usdt-fee;
-  calcData={type:'NGN->USDT', input:v, fee:fee, userGets:userGets, naira:v};
-  document.getElementById('showAmt').textContent=v.toLocaleString()+' NGN = '+usdt.toFixed(2)+' USDT';
-  document.getElementById('showFee').textContent=fee.toFixed(4)+' USDT'; document.getElementById('showUser').textContent=userGets.toFixed(2)+' USDT';
- } else {
-  let ngn=v*rate, feeUsdt=v*feeRate;
-  calcData={type:'USDT->NGN', input:v, fee:feeUsdt, userGets:v-feeUsdt, naira:ngn};
-  document.getElementById('showAmt').textContent=v+' USDT = ₦'+ngn.toLocaleString();
-  document.getElementById('showFee').textContent=feeUsdt.toFixed(4)+' USDT'; document.getElementById('showUser').textContent=(v-feeUsdt).toFixed(2)+' USDT';
+function calc(){let v=parseFloat(document.getElementById('ngnInput').value)||0; if(!v){document.getElementById('showAmt').textContent='--';return;} if(mode=='ngn2usdt'){let u=v/rate, f=u*feeRate; calcData={naira:v,userGets:u-f,fee:f}; document.getElementById('showAmt').textContent=v.toLocaleString()+' NGN = '+u.toFixed(2)+' USDT'; document.getElementById('showFee').textContent=f.toFixed(4); document.getElementById('showUser').textContent=(u-f).toFixed(2)+' USDT';} else {let ngn=v*rate, f=v*feeRate; calcData={naira:ngn,userGets:v-f,fee:f}; document.getElementById('showAmt').textContent=v+' USDT = ₦'+ngn.toLocaleString(); document.getElementById('showFee').textContent=f.toFixed(4); document.getElementById('showUser').textContent=(v-f).toFixed(2)+' USDT';}}
+function fileUp(i){if(i.files[0]){hasProof=true; document.getElementById('fileName').textContent='✅ '+i.files[0].name;}}
+function doConvert(){let w=document.getElementById('walletAddr').value; if(!calcData){alert('Enter amount');return;} if(!w){alert('Enter wallet');return;} if(!hasProof){alert('Upload proof');return;} if(myBalance<calcData.userGets){alert('Low balance');return;} myBalance-=calcData.userGets; myBalance+=calcData.fee; totalFees+=calcData.fee; localStorage.setItem('lite_bal',myBalance); localStorage.setItem('lite_fee',totalFees); document.getElementById('myBal').textContent='$'+myBalance.toFixed(2); document.getElementById('feeBal').textContent='$'+totalFees.toFixed(4); let msg=`NEW ORDER ${calcData.userGets.toFixed(2)} USDT to ${w}. Paid ₦${calcData.naira.toLocaleString()}`; window.open('https://wa.me/2349026116187?text='+encodeURIComponent(msg),'_blank'); alert('Order sent! Now send real USDT to '+w); hasProof=false; document.getElementById('fileName').textContent='';}
+
+// AI LOGIC
+function openAI(){document.getElementById('aiChat').style.display='flex';}
+function closeAI(){document.getElementById('aiChat').style.display='none';}
+function sendAI(){
+ let input=document.getElementById('aiInput'); let txt=input.value.trim(); if(!txt)return;
+ let box=document.getElementById('aiMsgs'); box.innerHTML+='<div class="me-b">'+txt+'</div>'; input.value='';
+ let reply=getAIReply(txt.toLowerCase());
+ setTimeout(()=>{box.innerHTML+='<div class="ai-b">'+reply+'</div>'; box.scrollTop=box.scrollHeight;},600);
+ box.scrollTop=box.scrollHeight;
+}
+function getAIReply(t){
+ if(t.includes('paid')||t.includes('no usdt')||t.includes('not receive')||t.includes('sent money')){
+  return "✅ I check am! If you don upload proof & pay to OPay 09026116187, vendor go send USDT within 5-10 mins. <br><br>TRC20 network fit take 15 mins. Abeg check your wallet again (make sure na TRC20 USDT wallet).<br><br>If after 20 mins you no see am, click here 👉 <a href='https://wa.me/2349026116187?text=PAID%20BUT%20NO%20USDT' style='color:#ffb700'>Chat Human</a>";
  }
+ if(t.includes('how long')||t.includes('time')||t.includes('delay')){
+  return "⏱️ Normal time na 5-10 mins after proof confirmed. <br>If na TRC20 network busy, e fit reach 20 mins. No panic, your USDT safe! 🙏";
+ }
+ if(t.includes('wrong')||t.includes('mistake')||t.includes('wallet')){
+  return "⚠️ If you put wrong wallet address, we no fit reverse am o! Blockchain transaction no dey reversible.<br><br>But send correct wallet to <a href='https://wa.me/2349026116187' style='color:#ffb700'>Human Support</a> quick, if we never send, we go fit change am!";
+ }
+ if(t.includes('refund')||t.includes('cancel')){
+  return "Refund possible if we never send USDT! Send proof + reason to human support on WhatsApp, we go refund NGN in 1 hour.";
+ }
+ return "🤖 I understand you say: '"+t+"'. <br><br>Common fix: <br>• Check proof uploaded?<br>• OPay paid to correct number?<br>• Wallet na USDT TRC20?<br><br>If still issue, <a href='https://wa.me/2349026116187?text=Need%20help:%20"+encodeURIComponent(t)+"' style='color:#ffb700;font-weight:800'>👉 Click to chat HUMAN now</a>";
 }
-function fileUp(input){if(input.files[0]){hasProof=true;document.getElementById('fileName').textContent='✅ '+input.files[0].name;}}
-function doConvert(){
- let wallet=document.getElementById('walletAddr').value;
- if(!calcData){alert('Enter amount');return;}
- if(!wallet){alert('Enter customer wallet address!');return;}
- if(!hasProof){alert('Upload proof!');return;}
- if(myBalance < calcData.userGets){alert('Insufficient! You have $'+myBalance+' but need $'+calcData.userGets.toFixed(2));return;}
- myBalance-=calcData.userGets; myBalance+=calcData.fee; totalFees+=calcData.fee;
- localStorage.setItem('lite_bal',myBalance); localStorage.setItem('lite_fee',totalFees);
- updateUI();
- let msg=`NEW ORDER! Send ${calcData.userGets.toFixed(2)} USDT to ${wallet}. Paid ₦${calcData.naira.toLocaleString()}. Rate ₦${rate}`;
- window.open(`https://wa.me/2349026116187?text=${encodeURIComponent(msg)}`, '_blank');
- document.getElementById('walletAddr').value=''; document.getElementById('ngnInput').value=''; hasProof=false; document.getElementById('fileName').textContent=''; alert('Order saved! Now open Bybit and send real USDT to customer wallet: '+wallet);
-}
-function updateUI(){document.getElementById('myBal').textContent='$'+myBalance.toFixed(2);document.getElementById('feeBal').textContent='$'+totalFees.toFixed(4);}
 </script>
 </body>
 </html>
