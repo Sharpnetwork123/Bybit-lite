@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sharpnetwork P2P PRO 2%</title>
+<title>Sharpnetwork P2P 8-Coins</title>
 <style>
 body{background:#0f141e;color:white;font-family:sans-serif;padding:15px;padding-bottom:90px}
 .box{background:#1e252f;border-radius:12px;padding:15px;margin-bottom:15px}
@@ -18,28 +18,28 @@ button{width:100%;padding:14px;border-radius:8px;border:none;font-weight:800;cur
 .ai-b{background:#2a3441;padding:8px 10px;border-radius:10px;margin:6px 0}
 .me-b{background:#ffb700;color:black;padding:8px 10px;border-radius:10px;margin:6px 0;text-align:right}
 .orderRow{background:#121a26;padding:10px;border-radius:8px;margin:6px 0;font-size:12px;border-left:3px solid #ffb700}
+.coinSel{border:2px solid #ffb700;background:#121a26}
 </style>
 </head>
 <body>
-<h2 style="color:#ffb700">🟡 Sharpnetwork P2P PRO</h2>
+<h2 style="color:#ffb700">🟡 Sharpnetwork P2P 8-COINS</h2>
 
 <div class="box priceBox">
 <div style="display:flex;justify-content:space-between">
-<b style="color:#ffb700">⚙️ Rate</b>
-<span class="small">BTC $59,594</span>
+<b style="color:#ffb700">⚙️ Rates (2% included)</b>
+<span class="small" id="btcPrice">BTC: $59,594</span>
 </div>
 <div style="display:flex;gap:6px;margin-top:6px">
-<input id="myRate" type="number" value="1683" placeholder="Rate">
-<input id="myFee" type="number" value="2" placeholder="Fee %" style="width:80px;display:none">
+<input id="myRate" type="number" value="1683" placeholder="USDT Sell Rate">
 <button onclick="updateRate()" style="width:80px;background:#ffb700;color:black;margin:0">SAVE</button>
 </div>
-<div class="small">Sell Price: ₦<span id="showRate">1683</span> | Profit: 2% HIDDEN</div>
+<div class="small">Sell: ₦<span id="showRate">1683</span> per $ | Profit: 2% HIDDEN | Limits: ₦1k-₦500k</div>
 </div>
 
 <div class="box" style="display:flex;justify-content:space-between">
-<div><span class="small">USDT Bal</span><br><b id="myBal">$100</b></div>
-<div><span class="small">NGN Profit Today</span><br><b id="nairaProfit" style="color:#00ff88">₦0</b></div>
-<div><span class="small">USDT Profit</span><br><b id="feeBal" style="color:#ffb700">$0</b></div>
+<div><span class="small">USDT Bal</span><br><b id="myBal">$12450.01</b></div>
+<div><span class="small">NGN Profit</span><br><b id="nairaProfit" style="color:#00ff88">₦0</b></div>
+<div><span class="small">USDT Fees</span><br><b id="feeBal" style="color:#ffb700">$0.0061</b></div>
 </div>
 
 <div class="tab">
@@ -49,80 +49,4 @@ button{width:100%;padding:14px;border-radius:8px;border:none;font-weight:800;cur
 
 <div id="tradeTab">
 <div class="box">
-<div style="display:flex;gap:8px">
-<button id="t1" class="active" onclick="setMode('ngn2usdt')">NGN→USDT</button>
-<button id="t2" onclick="setMode('usdt2ngn')">USDT→NGN</button>
-</div>
-<p class="small">Amount (Min ₦1000, Max ₦500k)</p>
-<input id="ngnInput" type="number" placeholder="e.g. 10000" oninput="calc()">
-<p class="small">Customer Wallet + Phone</p>
-<input id="walletAddr" placeholder="TQ... wallet">
-<input id="custPhone" placeholder="Phone 080...">
-<div style="background:#121a26;border-radius:8px;padding:10px;margin-top:8px">
-<div style="display:flex;justify-content:space-between"><span class="small">Rate</span><b id="showAmt" style="color:#ffb700">--</b></div>
-<div style="display:flex;justify-content:space-between"><span class="small">You receive</span><b id="showUser" style="color:#00ff88">--</b></div>
-</div>
-<div style="background:#2a3441;border:1px dashed #ffb700;border-radius:8px;padding:12px;margin-top:12px">
-<div style="font-weight:800;color:#ffb700">📱 OPay: 09026116187</div>
-<input type="file" id="proofFile" style="display:none" onchange="fileUp(this)">
-<button onclick="document.getElementById('proofFile').click()" style="background:#2a3441;border:1px solid #ffb700;color:#ffb700">📎 Upload Proof</button>
-<div id="fileName" class="small" style="color:#00ff88"></div>
-</div>
-<button onclick="requestOrder()" style="background:#ffb700;color:black">📝 Submit Order</button>
-</div>
-
-<div class="box" style="border:1px solid #ff4444;background:#1a1212">
-<b style="color:#ff4444">🔐 ADMIN RELEASE</b>
-<div style="display:flex;gap:6px;margin-top:8px">
-<input id="adminPin" type="password" placeholder="PIN default 4558" style="margin:0">
-<button onclick="releaseOrder()" style="width:100px;background:#00ff88;color:black;margin:0">RELEASE</button>
-</div>
-<div class="small">Confirm OPay first!</div>
-<div id="pendingBox" class="small" style="color:#ffb700;margin-top:8px"></div>
-</div>
-</div>
-
-<div id="ordersTab" style="display:none">
-<div class="box">
-<b>📋 History (Admin Only)</b>
-<div class="small">Hidden profit shows here only</div>
-<div id="ordersList" style="margin-top:10px"></div>
-<button onclick="clearOrders()" style="background:#333;color:#888;margin-top:10px">Clear</button>
-</div>
-</div>
-
-<div class="box" style="border:1px solid #25D366">
-<b style="color:#25D366">🆘 Support</b>
-<button onclick="openAI()" style="background:#25D366;color:white;margin-top:6px">💬 AI Support</button>
-</div>
-
-<div id="aiChat">
-<div style="background:#ffb700;color:black;padding:12px;border-radius:16px 16px 0 0;display:flex;justify-content:space-between;font-weight:800"><span>🤖 Support</span><span onclick="closeAI()" style="cursor:pointer">✖</span></div>
-<div id="aiMsgs"><div class="ai-b">Hello! Issue?</div></div>
-<div style="padding:8px;display:flex;gap:6px"><input id="aiInput" placeholder="Type..." style="margin:0" onkeypress="if(event.key==='Enter')sendAI()"><button onclick="sendAI()" style="width:60px;margin:0;background:#ffb700;color:black">Send</button></div>
-</div>
-<button onclick="openAI()" style="position:fixed;bottom:20px;right:20px;width:60px;height:60px;border-radius:50%;background:#ffb700;color:black;font-size:24px;z-index:9998">🤖</button>
-
-<script>
-let mode='ngn2usdt', rate=1683, feePct=2, myBalance=100, totalFees=0, nairaProfit=0, calcData=null, hasProof=false, pendingOrder=null;
-const MIN_NGN=1000, MAX_NGN=500000, MAX_USDT=300, ADMIN_PIN='1234';
-if(localStorage.getItem('lite_bal')){myBalance=parseFloat(localStorage.getItem('lite_bal')); totalFees=parseFloat(localStorage.getItem('lite_fee')||0); nairaProfit=parseFloat(localStorage.getItem('lite_nprofit')||0);}
-if(localStorage.getItem('my_rate')){rate=parseFloat(localStorage.getItem('my_rate')); document.getElementById('myRate').value=rate;}
-let orders=JSON.parse(localStorage.getItem('p2p_orders')||'[]');
-updateAllUI();
-function updateRate(){let r=parseFloat(document.getElementById('myRate').value); if(!r||r<1000)return alert('Invalid'); rate=r; localStorage.setItem('my_rate',rate); updateAllUI(); calc(); alert('Saved ₦'+rate);}
-function updateAllUI(){document.getElementById('showRate').textContent=rate; document.getElementById('myBal').textContent='$'+myBalance.toFixed(2); document.getElementById('feeBal').textContent='$'+totalFees.toFixed(4); document.getElementById('nairaProfit').textContent='₦'+nairaProfit.toLocaleString(); document.getElementById('orderCount').textContent=orders.length; renderOrders();}
-function setMode(m){mode=m;document.getElementById('t1').className=m=='ngn2usdt'?'active':'';document.getElementById('t2').className=m=='usdt2ngn'?'active':'';calc();}
-function switchTab(t){document.getElementById('tradeTab').style.display=t=='trade'?'block':'none'; document.getElementById('ordersTab').style.display=t=='orders'?'block':'none'; document.getElementById('tabTrade').className=t=='trade'?'active':''; document.getElementById('tabOrders').className=t=='orders'?'active':'';}
-function calc(){let v=parseFloat(document.getElementById('ngnInput').value)||0; if(!v){document.getElementById('showAmt').textContent='--';return;} if(mode=='ngn2usdt'){ if(v<MIN_NGN||v>MAX_NGN){document.getElementById('showAmt').textContent='Min ₦'+MIN_NGN+' Max ₦'+MAX_NGN; return;} let u=v/rate, fee=u*feePct/100, realU=v/1650; calcData={type:'NGN->USDT',naira:v,usdt:u,fee:fee,userGets:u,realUsdt:realU,realFee:realU-u}; document.getElementById('showAmt').textContent=v.toLocaleString()+' NGN ≈ '+u.toFixed(2)+' USDT'; document.getElementById('showUser').textContent=u.toFixed(2)+' USDT';} else { if(v>MAX_USDT){document.getElementById('showAmt').textContent='Max $'+MAX_USDT; return;} let ngn=v*rate, fee=v*feePct/100; calcData={type:'USDT->NGN',naira:ngn,usdt:v,fee:fee,userGets:v}; document.getElementById('showAmt').textContent=v+' USDT = ₦'+ngn.toLocaleString(); document.getElementById('showUser').textContent=v.toFixed(2)+' USDT';}}
-function fileUp(i){if(i.files[0]){hasProof=true; document.getElementById('fileName').textContent='✅ '+i.files[0].name;}}
-function requestOrder(){let w=document.getElementById('walletAddr').value; if(!calcData){alert('Enter amount');return;} if(!w||w.length<10){alert('Wallet');return;} if(!hasProof){alert('Upload proof');return;} pendingOrder={...calcData,wallet:w,phone:document.getElementById('custPhone').value,time:new Date().toLocaleString(),status:'PENDING'}; document.getElementById('pendingBox').innerHTML='⏳ PENDING: '+calcData.userGets.toFixed(2)+' USDT<br>Check OPay ₦'+calcData.naira.toLocaleString()+' then PIN+RELEASE'; alert('Order saved! Check OPay then RELEASE');}
-function releaseOrder(){let pin=document.getElementById('adminPin').value; if(pin!==ADMIN_PIN){alert('Wrong PIN');return;} if(!pendingOrder){alert('No pending');return;} if(myBalance<pendingOrder.userGets){alert('Low bal $'+pendingOrder.userGets.toFixed(2));return;} myBalance-=pendingOrder.userGets; myBalance+=pendingOrder.fee; totalFees+=pendingOrder.fee; nairaProfit+=pendingOrder.fee*rate; localStorage.setItem('lite_bal',myBalance); localStorage.setItem('lite_fee',totalFees); localStorage.setItem('lite_nprofit',nairaProfit); pendingOrder.status='RELEASED'; orders.unshift(pendingOrder); localStorage.setItem('p2p_orders',JSON.stringify(orders)); updateAllUI(); pendingOrder=null; document.getElementById('pendingBox').textContent='✅ Released!'; document.getElementById('walletAddr').value=''; document.getElementById('ngnInput').value=''; document.getElementById('custPhone').value=''; hasProof=false; document.getElementById('fileName').textContent=''; document.getElementById('adminPin').value='';}
-function renderOrders(){let list=document.getElementById('ordersList'); if(!orders.length){list.innerHTML='<div class="small">No orders</div>';return;} list.innerHTML=orders.map(o=>`<div class="orderRow"><b>${o.type}</b> - ${o.status} <span style="float:right">${o.time}</span><br>₦${o.naira.toLocaleString()} → ${o.userGets.toFixed(2)} USDT<br>Profit: ${o.fee.toFixed(4)} USDT = ₦${(o.fee*rate).toFixed(0)}<br>Wallet: ${o.wallet.slice(0,15)}...</div>`).join('');}
-function clearOrders(){if(confirm('Clear?')){orders=[]; localStorage.setItem('p2p_orders','[]'); updateAllUI();}}
-function openAI(){document.getElementById('aiChat').style.display='flex';}
-function closeAI(){document.getElementById('aiChat').style.display='none';}
-function sendAI(){let input=document.getElementById('aiInput'); let txt=input.value.trim(); if(!txt)return; let box=document.getElementById('aiMsgs'); box.innerHTML+='<div class="me-b">'+txt+'</div>'; input.value=''; let r="If you paid to OPay 09026116187 & uploaded proof, vendor go RELEASE in 10 mins. TRC20 takes 15 mins. <a href='https://wa.me/2349026116187' style='color:#ffb700'>Chat Human</a>"; setTimeout(()=>{box.innerHTML+='<div class="ai-b">'+r+'</div>'; box.scrollTop=box.scrollHeight;},400);}
-</script>
-</body>
-</html>
+<label class="small" style="color:#ffb700">💰 SELECT COIN (8 Coins - 2% Profit All
