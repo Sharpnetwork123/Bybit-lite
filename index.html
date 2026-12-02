@@ -2,188 +2,111 @@
 <html>
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sharpnetwork P2P 8-COINS</title>
+<title>Sharpnetwork P2P - LIVE</title>
 <style>
 body{background:#0f141e;color:white;font-family:sans-serif;padding:15px;padding-bottom:90px}
 .box{background:#1e252f;border-radius:12px;padding:15px;margin-bottom:15px}
-.active{background:#ffb700;color:black!important}
 input,select{width:100%;padding:12px;border-radius:8px;border:none;margin:6px 0;background:#2a3441;color:white;box-sizing:border-box}
 button{width:100%;padding:14px;border-radius:8px;border:none;font-weight:800;cursor:pointer;margin-top:8px}
 .small{font-size:12px;color:#888}
 .priceBox{border:1px solid #ffb700;background:#121a26}
-.tab{display:flex;gap:8px;margin-bottom:10px}
-.tab button{padding:8px;font-size:13px}
-#aiChat{position:fixed;bottom:20px;right:15px;width:300px;max-height:400px;background:#1e252f;border-radius:16px;display:none;flex-direction:column;z-index:9999;border:1px solid #ffb700}
-#aiMsgs{flex:1;overflow-y:auto;padding:12px;font-size:13px;max-height:280px}
-.ai-b{background:#2a3441;padding:8px 10px;border-radius:10px;margin:6px 0}
-.me-b{background:#ffb700;color:black;padding:8px 10px;border-radius:10px;margin:6px 0;text-align:right}
-.orderRow{background:#121a26;padding:10px;border-radius:8px;margin:6px 0;font-size:12px;border-left:3px solid #ffb700}
 .coinSel{border:2px solid #ffb700;background:#121a26}
-.netBadge{display:inline-block;background:#ffb700;color:black;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:800;margin-left:6px}
-.depositBox{background:#121a26;border:1px dashed #00ff88;border-radius:8px;padding:10px;margin-top:10px}
+.netBadge{background:#ffb700;color:black;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:800}
 .addr{font-family:monospace;font-size:11px;word-break:break-all;background:#0f141e;padding:6px;border-radius:6px;margin:4px 0;color:#00ff88}
+.depositBox{background:#121a26;border:1px dashed #00ff88;border-radius:8px;padding:10px}
+.liveDot{display:inline-block;width:8px;height:8px;background:#00ff88;border-radius:50%;animation:blink 1s infinite}
+@keyframes blink{0%{opacity:1}50%{opacity:0.2}}
 </style>
 </head>
 <body>
-<h2 style="color:#ffb700">🟡 Sharpnetwork P2P 8-COINS</h2>
-
+<h2 style="color:#ffb700">Sharpnetwork P2P <span class="liveDot"></span> <span style="font-size:12px;color:#00ff88">LIVE SYNC</span></h2>
 <div class="box priceBox">
-<div style="display:flex;justify-content:space-between">
-<b style="color:#ffb700">⚙️ Rates (2% included) LIVE</b>
-<span class="small" id="btcPrice">BTC: Loading...</span>
+<b style="color:#ffb700">Global Rate (2% profit hidden) - Firebase LIVE</b>
+<div style="display:flex;gap:6px;margin-top:8px">
+<input id="myRate" type="number" value="1683"><button onclick="updateRateGlobal()" style="width:130px;background:#00ff88;color:black;margin:0">UPDATE ALL</button>
 </div>
-<div style="display:flex;gap:6px;margin-top:6px">
-<input id="myRate" type="number" value="1683" placeholder="USDT Sell Rate">
-<button onclick="updateRate()" style="width:80px;background:#ffb700;color:black;margin:0">SAVE</button>
+<div class="small">Sell: N<span id="showRate">1683</span> | Min 1k Max 500k | <span id="syncStatus" style="color:#00ff88">Connecting...</span></div>
+<div id="btcPrice" class="small">BTC Live loading...</div>
 </div>
-<div class="small">Sell: ₦<span id="showRate">1683</span> per $ | Profit: 2% HIDDEN | Limits: ₦1k-₦500k | BTC Auto</div>
-</div>
-
 <div class="box" style="display:flex;justify-content:space-between">
-<div><span class="small">USDT Bal</span><br><b id="myBal">$12450.01</b></div>
-<div><span class="small">NGN Profit</span><br><b id="nairaProfit" style="color:#00ff88">₦0</b></div>
+<div><span class="small">USDT Bal</span><br><b>$12450.01</b></div>
+<div><span class="small">NGN Profit</span><br><b id="nairaProfit" style="color:#00ff88">N0</b></div>
 <div><span class="small">USDT Fees</span><br><b id="feeBal" style="color:#ffb700">$0.0061</b></div>
 </div>
-
 <div class="box depositBox">
-<b style="color:#00ff88">🏦 YOUR DEPOSIT ADDRESSES - Where you get coins</b>
-<div class="small">Copy these - na where you go withdraw from Bybit/TrustWallet to get coins to sell:</div>
-<div id="depositAddrs"></div>
-<button onclick="editAddrs()" style="background:#00ff88;color:black;padding:8px;font-size:12px">✏️ Edit My Addresses</button>
+<b style="color:#00ff88">YOUR DEPOSIT ADDRESSES - Edit = All see</b>
+<div style="display:flex;gap:6px;margin-top:6px">
+<select id="newAddrCoin" style="width:90px"><option>USDT</option><option>BTC</option><option>ETH</option><option>BNB</option><option>TRX</option><option>SOL</option><option>XRP</option><option>MNT</option></select>
+<input id="newAddrValue" placeholder="Paste address">
+<button onclick="saveDepositGlobal()" style="width:90px;background:#00ff88;color:black;margin:0">Save</button>
 </div>
-
-<div class="tab">
-<button id="tabTrade" class="active" onclick="switchTab('trade')">💱 Trade</button>
-<button id="tabOrders" onclick="switchTab('orders')">📋 Orders (<span id="orderCount">0</span>)</button>
+<div id="depositAddrs" style="margin-top:8px"></div>
 </div>
-
-<div id="tradeTab">
 <div class="box">
-<label class="small" style="color:#ffb700">💰 SELECT COIN + NETWORK (2% Profit All)</label>
+<label class="small" style="color:#ffb700">SELECT COIN + NETWORK</label>
 <select id="coinSelect" class="coinSel" onchange="coinChange()"></select>
 <div id="netInfo" style="margin-top:8px;background:#121a26;padding:8px;border-radius:8px;font-size:12px"></div>
-
-<div style="display:flex;gap:8px;margin-top:8px">
-<button id="t1" class="active" onclick="setMode('ngn2usdt')">NGN→COIN</button>
-<button id="t2" onclick="setMode('usdt2ngn')">COIN→NGN</button>
-</div>
-<p class="small">Amount (Min ₦1000, Max ₦500k) - System go BLOCK if e low/high</p>
-<input id="ngnInput" type="number" placeholder="e.g. 10000" oninput="calc()">
+<p class="small">Amount (Min N1000, Max N500k)</p>
+<input id="ngnInput" type="number" placeholder="10000" oninput="calc()">
 <div id="limitWarn" style="color:#ff4444;font-size:12px;font-weight:800"></div>
-<p class="small">Customer Wallet + Phone</p>
-<input id="walletAddr" placeholder="Wallet address for selected coin">
-<input id="custPhone" placeholder="Customer phone 080...">
-<div style="background:#121a26;border-radius:8px;padding:10px;margin-top:8px">
-<div style="display:flex;justify-content:space-between"><span class="small">You will send</span><b id="showAmt" style="color:#ffb700">--</b></div>
+<input id="walletAddr" placeholder="Customer wallet address">
+<input id="custPhone" placeholder="Customer phone">
+<div style="background:#121a26;padding:10px;border-radius:8px;margin-top:8px">
+<div style="display:flex;justify-content:space-between"><span class="small">You send</span><b id="showAmt" style="color:#ffb700">--</b></div>
 <div style="display:flex;justify-content:space-between"><span class="small">Customer gets</span><b id="showUser">--</b></div>
 </div>
 <div style="background:#2a3441;border:1px dashed #ffb700;border-radius:8px;padding:12px;margin-top:12px">
-<div style="font-weight:800;color:#ffb700">📱 PAY TO - OPay Business: 6140854258</div>
-<div class="small">Name: Sharpnetwork Business - Confirm before release!</div>
+<div style="font-weight:800;color:#ffb700">OPay Business: 6140854258</div>
 <input type="file" id="proofFile" style="display:none" onchange="fileUp(this)">
-<button onclick="document.getElementById('proofFile').click()" style="background:#2a3441;border:1px solid #ffb700;color:#ffb700">📎 Upload Proof</button>
+<button onclick="document.getElementById('proofFile').click()" style="background:#2a3441;border:1px solid #ffb700;color:#ffb700">Upload Proof</button>
 <div id="fileName" class="small" style="color:#00ff88"></div>
 </div>
-<button onclick="requestOrder()" style="background:#ffb700;color:black">📝 Submit Order (Escrow)</button>
+<button onclick="requestOrder()" style="background:#ffb700;color:black">Submit Order</button>
 </div>
-
 <div class="box" style="border:1px solid #ff4444;background:#1a1212">
-<b style="color:#ff4444">🔐 ADMIN ONLY - Release</b>
+<b style="color:#ff4444">ADMIN RELEASE - PIN 4558</b>
 <div style="display:flex;gap:6px;margin-top:8px">
-<input id="adminPin" type="password" placeholder="PIN (4558)" style="margin:0">
-<button onclick="releaseOrder()" style="width:100px;background:#00ff88;color:black;margin:0">RELEASE</button>
+<input id="adminPin" type="password" placeholder="PIN 4558" style="margin:0">
+<button onclick="releaseOrder()" style="width:110px;background:#00ff88;color:black;margin:0">RELEASE</button>
 </div>
-<div class="small">Confirm OPay Business 6140854258 before release! PIN: 4558</div>
-<div id="pendingBox" class="small" style="color:#ffb700;margin-top:8px"></div>
+<div id="pendingBox" class="small" style="color:#ffb700;margin-top:8px">No pending</div>
 </div>
-</div>
-
-<div id="ordersTab" style="display:none">
-<div class="box">
-<b>📋 Transaction History - 8 Coins</b>
-<div id="ordersList" style="margin-top:10px"></div>
-<button onclick="clearOrders()" style="background:#333;color:#888;margin-top:10px">Clear History</button>
-</div>
-</div>
-
-<div id="aiChat">
-<div style="background:#ffb700;color:black;padding:12px;border-radius:16px 16px 0 0;display:flex;justify-content:space-between;font-weight:800"><span>🤖 AI Support</span><span onclick="closeAI()" style="cursor:pointer">✖</span></div>
-<div id="aiMsgs"><div class="ai-b">Hello! OPay Business 6140854258. Select coin + correct network!</div></div>
-<div style="padding:8px;display:flex;gap:6px"><input id="aiInput" placeholder="Type..." style="margin:0" onkeypress="if(event.key==='Enter')sendAI()"><button onclick="sendAI()" style="width:60px;margin:0;background:#ffb700;color:black">Send</button></div>
-</div>
-<button onclick="openAI()" style="position:fixed;bottom:20px;right:20px;width:60px;height:60px;border-radius:50%;background:#ffb700;color:black;font-size:24px;z-index:9998">🤖</button>
-
-<script>
-let mode='ngn2usdt', rate=1683, myBalance=12450.01, totalFees=0.0061, nairaProfit=0, calcData=null, hasProof=false, pendingOrder=null;
-const MIN_NGN=1000, MAX_NGN=500000, ADMIN_PIN='4558', OPAY='6140854258';
-const coins={
-USDT:{price:1.02, name:'USDT', network:'TRC20 (TRX)', warn:'Use TRC20 only! Low fee'},
-BTC:{price:59594, name:'BTC', network:'Bitcoin Network', warn:'BTC network only! No BEP20!'},
-ETH:{price:2550, name:'ETH', network:'ERC20', warn:'ERC20 only!'},
-BNB:{price:612, name:'BNB', network:'BEP20 (BSC)', warn:'BEP20 only!'},
-TRX:{price:0.255, name:'TRX', network:'TRC20 (TRON)', warn:'TRC20 only!'},
-SOL:{price:147.9, name:'SOL', network:'Solana Network', warn:'Solana network only!'},
-XRP:{price:0.561, name:'XRP', network:'XRP Ledger + Memo Tag!', warn:'Need Destination Tag!'},
-MNT:{price:0.918, name:'MNT', network:'Mantle Network', warn:'Mantle network! Check Bybit'}
+<div class="box"><b>Orders</b><div id="ordersList"></div></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-database.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyDuPHOVycB7_Wj7EIyqxwg_I68hvHBxS3g",
+  authDomain: "sharpnetwork-p2p.firebaseapp.com",
+  databaseURL: "https://sharpnetwork-p2p-default-rtdb.firebaseio.com",
+  projectId: "sharpnetwork-p2p",
+  storageBucket: "sharpnetwork-p2p.firebasestorage.app",
+  messagingSenderId: "395679197641",
+  appId: "1:395679197641:web:021258684c5525a077a018"
 };
-let selectedCoin='USDT';
-let depositAddresses=JSON.parse(localStorage.getItem('my_deposits')||'{}');
-if(!Object.keys(depositAddresses).length){
-depositAddresses={USDT:'Paste your USDT TRC20 address from TrustWallet', BTC:'Paste BTC address', ETH:'Paste ETH address', BNB:'Paste BNB address', TRX:'Paste TRX address', SOL:'Paste SOL address', XRP:'Paste XRP address + Memo', MNT:'Paste MNT address'};
-}
-if(localStorage.getItem('lite_bal')){myBalance=parseFloat(localStorage.getItem('lite_bal')); totalFees=parseFloat(localStorage.getItem('lite_fee')||0); nairaProfit=parseFloat(localStorage.getItem('lite_nprofit')||0);}
-if(localStorage.getItem('my_rate')){rate=parseFloat(localStorage.getItem('my_rate')); document.getElementById('myRate').value=rate;}
-let orders=JSON.parse(localStorage.getItem('p2p_orders')||'[]');
-
-function renderCoinSelect(){
-let sel=document.getElementById('coinSelect');
-sel.innerHTML=Object.keys(coins).map(k=>`<option value="${k}">${coins[k].name} - ${coins[k].network} <span class="netBadge">${coins[k].network}</span> - $${coins[k].price}</option>`).join('');
-}
-function renderDeposits(){
-let html=Object.keys(depositAddresses).map(k=>`<div><b>${k} (${coins[k].network}):</b><div class="addr">${depositAddresses[k]} <span style="float:right;cursor:pointer" onclick="copyText('${depositAddresses[k]}')">📋</span></div></div>`).join('');
-document.getElementById('depositAddrs').innerHTML=html;
-}
-function copyText(t){navigator.clipboard.writeText(t); alert('Copied!');}
-function editAddrs(){
-let newAddrs=prompt('Paste addresses in format: USDT:your_addr, BTC:your_addr etc\nCurrent: '+JSON.stringify(depositAddresses,null,2));
-if(newAddrs){try{let obj=JSON.parse(newAddrs); depositAddresses=obj; localStorage.setItem('my_deposits',JSON.stringify(obj)); renderDeposits();}catch(e){alert('Paste JSON format or edit manually in localStorage');}}
-}
-renderCoinSelect(); renderDeposits(); updateAllUI(); updateBTCPrice(); coinChange();
-setInterval(updateBTCPrice,60000);
-
-function updateBTCPrice(){
-fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,binancecoin,solana,ripple&vs_currencies=usd')
-.then(r=>r.json()).then(d=>{
-if(d.bitcoin){coins.BTC.price=d.bitcoin.usd*1.02; document.getElementById('btcPrice').textContent='BTC: $'+Math.round(d.bitcoin.usd).toLocaleString()+' LIVE';}
-if(d.ethereum) coins.ETH.price=d.ethereum.usd*1.02;
-if(d.binancecoin) coins.BNB.price=d.binancecoin.usd*1.02;
-if(d.solana) coins.SOL.price=d.solana.usd*1.02;
-if(d.ripple) coins.XRP.price=d.ripple.usd*1.02;
-renderCoinSelect(); coinChange();
-}).catch(()=>{document.getElementById('btcPrice').textContent='BTC: $'+coins.BTC.price+' (Offline)';});
-}
-
-function updateRate(){let r=parseFloat(document.getElementById('myRate').value); if(!r||r<1000)return alert('Invalid rate'); rate=r; localStorage.setItem('my_rate',rate); updateAllUI(); calc();}
-function updateAllUI(){document.getElementById('showRate').textContent=rate; document.getElementById('myBal').textContent='$'+myBalance.toFixed(2); document.getElementById('feeBal').textContent='$'+totalFees.toFixed(4); document.getElementById('nairaProfit').textContent='₦'+nairaProfit.toLocaleString(); document.getElementById('orderCount').textContent=orders.length; renderOrders();}
-function coinChange(){selectedCoin=document.getElementById('coinSelect').value; let c=coins[selectedCoin]; document.getElementById('netInfo').innerHTML=`<b>${c.name} Network: <span class="netBadge">${c.network}</span></b><br>⚠️ ${c.warn}<br><span class="small">Your ${c.name} deposit: ${depositAddresses[selectedCoin]}</span>`; calc();}
-function setMode(m){mode=m;document.getElementById('t1').className=m=='ngn2usdt'?'active':'';document.getElementById('t2').className=m=='usdt2ngn'?'active':'';calc();}
-function switchTab(t){document.getElementById('tradeTab').style.display=t=='trade'?'block':'none'; document.getElementById('ordersTab').style.display=t=='orders'?'block':'none'; document.getElementById('tabTrade').className=t=='trade'?'active':''; document.getElementById('tabOrders').className=t=='orders'?'active':'';}
-function calc(){
-let v=parseFloat(document.getElementById('ngnInput').value)||0; let warnEl=document.getElementById('limitWarn');
-if(!v){document.getElementById('showAmt').textContent='--';document.getElementById('showUser').textContent='--';warnEl.textContent='';calcData=null;return;}
-if(v<MIN_NGN){warnEl.textContent=`❌ Too low! Min na ₦${MIN_NGN.toLocaleString()} - You enter ₦${v}`; document.getElementById('showAmt').textContent='BLOCKED: Below Min'; calcData=null; return;}
-if(v>MAX_NGN){warnEl.textContent=`❌ Too high! Max na ₦${MAX_NGN.toLocaleString()} - You enter ₦${v.toLocaleString()}`; document.getElementById('showAmt').textContent='BLOCKED: Above Max'; calcData=null; return;}
-warnEl.textContent='✅ Within limits';
-let coinPrice=coins[selectedCoin].price; let usdValue=v/rate; let coinAmount=usdValue/coinPrice*coins['USDT'].price; if(selectedCoin=='USDT') coinAmount=usdValue; let fee=coinAmount*0.02; let userGets=coinAmount-fee; calcData={type:'NGN->'+selectedCoin,naira:v,coin:selectedCoin,coinAmount:coinAmount,fee:fee,userGets:userGets,usdVal:usdValue,network:coins[selectedCoin].network}; document.getElementById('showAmt').textContent=v.toLocaleString()+' NGN = '+coinAmount.toFixed(selectedCoin=='BTC'?6:4)+' '+selectedCoin; document.getElementById('showUser').textContent=userGets.toFixed(selectedCoin=='BTC'?6:4)+' '+selectedCoin+' via '+coins[selectedCoin].network+' (2% hidden)';}
-function fileUp(i){if(i.files[0]){hasProof=true; document.getElementById('fileName').textContent='✅ '+i.files[0].name;}}
-function requestOrder(){let w=document.getElementById('walletAddr').value, ph=document.getElementById('custPhone').value; if(!calcData){alert('Enter valid amount between ₦1k-₦500k');return;} if(!w||w.length<10){alert('Enter correct wallet for '+selectedCoin+' '+coins[selectedCoin].network);return;} if(!hasProof){alert('Upload proof of payment to OPay Business '+OPAY);return;} pendingOrder={...calcData,wallet:w,phone:ph,time:new Date().toLocaleString(),status:'PENDING'}; document.getElementById('pendingBox').innerHTML='⏳ PENDING: '+calcData.userGets.toFixed(6)+' '+selectedCoin+' ('+calcData.network+') to '+w.slice(0,10)+'...<br>Check OPay Business '+OPAY+' for ₦'+calcData.naira.toLocaleString()+', then PIN & RELEASE'; alert('Order saved! Check OPay Business '+OPAY+' for ₦'+calcData.naira.toLocaleString()+' then RELEASE');}
-function releaseOrder(){let pin=document.getElementById('adminPin').value; if(pin!==ADMIN_PIN){alert('Wrong PIN! Use 4558');return;} if(!pendingOrder){alert('No pending order');return;} if(myBalance<pendingOrder.usdVal){alert('Low USDT bal! Top up Bybit/TrustWallet');return;} myBalance-=pendingOrder.usdVal; myBalance+=pendingOrder.fee*coins[pendingOrder.coin].price; totalFees+=pendingOrder.fee*coins[pendingOrder.coin].price; nairaProfit+=pendingOrder.fee*coins[pendingOrder.coin].price*rate; localStorage.setItem('lite_bal',myBalance); localStorage.setItem('lite_fee',totalFees); localStorage.setItem('lite_nprofit',nairaProfit); pendingOrder.status='RELEASED'; orders.unshift(pendingOrder); localStorage.setItem('p2p_orders',JSON.stringify(orders)); updateAllUI(); let msg=`RELEASED ${pendingOrder.userGets.toFixed(4)} ${pendingOrder.coin} (${pendingOrder.network}) to ${pendingOrder.wallet} Phone:${pendingOrder.phone} Paid ₦${pendingOrder.naira.toLocaleString()} to OPay ${OPAY}`; window.open('https://wa.me/'+(pendingOrder.phone||'2346140854258')+'?text='+encodeURIComponent(msg),'_blank'); pendingOrder=null; document.getElementById('pendingBox').textContent='✅ Released!'; document.getElementById('walletAddr').value=''; document.getElementById('ngnInput').value=''; document.getElementById('custPhone').value=''; hasProof=false; document.getElementById('fileName').textContent=''; document.getElementById('adminPin').value='';}
-function renderOrders(){let list=document.getElementById('ordersList'); if(!orders.length){list.innerHTML='<div class="small">No orders yet</div>';return;} list.innerHTML=orders.map(o=>`<div class="orderRow"><b>${o.type}</b> ${o.network?`(${o.network})`:''} - ${o.status} <span style="float:right">${o.time}</span><br>₦${o.naira.toLocaleString()} → ${o.userGets.toFixed(4)} ${o.coin}<br>Wallet: ${o.wallet.slice(0,15)}... | Phone: ${o.phone||'N/A'}<br>Fee: ${o.fee.toFixed(6)} ${o.coin}</div>`).join('');}
-function clearOrders(){if(confirm('Clear all history?')){orders=[]; localStorage.setItem('p2p_orders','[]'); updateAllUI();}}
-function openAI(){document.getElementById('aiChat').style.display='flex';}
-function closeAI(){document.getElementById('aiChat').style.display='none';}
-function sendAI(){let input=document.getElementById('aiInput'); let txt=input.value.trim(); if(!txt)return; let box=document.getElementById('aiMsgs'); box.innerHTML+='<div class="me-b">'+txt+'</div>'; input.value=''; let r=getAIReply(txt.toLowerCase()); setTimeout(()=>{box.innerHTML+='<div class="ai-b">'+r+'</div>'; box.scrollTop=box.scrollHeight;},500);}
-function getAIReply(t){ if(t.includes('paid'))return "✅ Paid to OPay Business 6140854258? Upload proof, vendor release in 10 mins. <a href='https://wa.me/2346140854258' style='color:#ffb700'>Chat Human</a>"; return "I hear you. <a href='https://wa.me/2346140854258' style='color:#ffb700'>Chat Human</a>";}
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+let rate=1683, totalFees=0.0061, nairaProfit=0, calcData=null, hasProof=false, pendingOrder=null;
+const MIN_NGN=1000, MAX_NGN=500000, ADMIN_PIN='4558';
+const coins={USDT:{price:1.02,name:'USDT',network:'TRC20 (TRX)',warn:'TRC20 only!'},BTC:{price:59594,name:'BTC',network:'Bitcoin',warn:'BTC network!'},ETH:{price:2550,name:'ETH',network:'ERC20',warn:'ERC20!'},BNB:{price:612,name:'BNB',network:'BEP20 (BSC)',warn:'BEP20!'},TRX:{price:0.255,name:'TRX',network:'TRC20',warn:'TRC20!'},SOL:{price:147.9,name:'SOL',network:'Solana',warn:'Solana!'},XRP:{price:0.561,name:'XRP',network:'XRP Ledger + Tag!',warn:'Need Tag!'},MNT:{price:0.918,name:'MNT',network:'Mantle',warn:'Mantle!'}};
+let selectedCoin='USDT', depositAddresses={USDT:'T... your TRC20',BTC:'bc1...',ETH:'0x...',BNB:'0x... BEP20',TRX:'T...',SOL:'So...',XRP:'r... + Tag',MNT:'0x...'};
+const rateRef = ref(db,'settings/rate');
+onValue(rateRef,(snap)=>{ if(snap.exists()){ rate=snap.val(); document.getElementById('myRate').value=rate; document.getElementById('showRate').textContent=rate; document.getElementById('syncStatus').textContent='LIVE @ '+new Date().toLocaleTimeString(); calc(); } else { set(rateRef, rate); document.getElementById('syncStatus').textContent='LIVE ready'; }});
+const addrRef = ref(db,'settings/deposits');
+onValue(addrRef,(snap)=>{ if(snap.exists()){ depositAddresses=snap.val(); renderDeposits(); coinChange(); } else { set(addrRef, depositAddresses); renderDeposits(); }});
+window.updateRateGlobal = function(){ let r=parseFloat(document.getElementById('myRate').value); if(!r||r<1000)return alert('Invalid rate'); set(rateRef, r).then(()=>alert('SUCCESS! Rate N'+r+' update for ALL!')); }
+window.saveDepositGlobal = function(){ let coin=document.getElementById('newAddrCoin').value; let val=document.getElementById('newAddrValue').value.trim(); if(!val)return alert('Paste address'); depositAddresses[coin]=val; set(addrRef, depositAddresses).then(()=>alert(coin+' updated for ALL!')); document.getElementById('newAddrValue').value=''; }
+function renderDeposits(){ let html=Object.keys(depositAddresses).map(k=>`<div style="margin-top:4px"><b>${k}:</b><div class="addr">${depositAddresses[k]}</div></div>`).join(''); document.getElementById('depositAddrs').innerHTML=html; }
+function renderCoinSelect(){ document.getElementById('coinSelect').innerHTML=Object.keys(coins).map(k=>`<option value="${k}">${k} - ${coins[k].network} - $${coins[k].price}</option>`).join(''); }
+renderCoinSelect();
+window.coinChange=function(){ selectedCoin=document.getElementById('coinSelect').value; let c=coins[selectedCoin]; document.getElementById('netInfo').innerHTML=`<b>${c.name} Network: <span class="netBadge">${c.network}</span></b><br>${c.warn}<br><span class="small">Deposit: ${depositAddresses[selectedCoin]||'Not set'}</span>`; calc(); }
+coinChange();
+fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,binancecoin,solana,ripple&vs_currencies=usd').then(r=>r.json()).then(d=>{ if(d.bitcoin) coins.BTC.price=d.bitcoin.usd*1.02; if(d.ethereum) coins.ETH.price=d.ethereum.usd*1.02; if(d.binancecoin) coins.BNB.price=d.binancecoin.usd*1.02; if(d.solana) coins.SOL.price=d.solana.usd*1.02; if(d.ripple) coins.XRP.price=d.ripple.usd*1.02; renderCoinSelect(); document.getElementById('btcPrice').textContent='BTC LIVE: $'+Math.round(coins.BTC.price/1.02).toLocaleString(); coinChange(); }).catch(()=>{});
+window.calc=function(){ let v=parseFloat(document.getElementById('ngnInput').value)||0; let warnEl=document.getElementById('limitWarn'); if(!v){document.getElementById('showAmt').textContent='--'; document.getElementById('showUser').textContent='--'; warnEl.textContent=''; calcData=null; return;} if(v<MIN_NGN){warnEl.textContent=`Min N${MIN_NGN}`; calcData=null; return;} if(v>MAX_NGN){warnEl.textContent=`Max N${MAX_NGN}`; calcData=null; return;} warnEl.textContent='OK'; let coinPrice=coins[selectedCoin].price; let usdValue=v/rate; let coinAmount=selectedCoin=='USDT'?usdValue:usdValue/coinPrice*coins.USDT.price; let fee=coinAmount*0.02; let userGets=coinAmount-fee; calcData={type:'NGN->'+selectedCoin,naira:v,coin:selectedCoin,coinAmount:coinAmount,fee:fee,userGets:userGets,usdVal:usdValue,network:coins[selectedCoin].network}; document.getElementById('showAmt').textContent=v.toLocaleString()+' NGN = '+coinAmount.toFixed(6)+' '+selectedCoin; document.getElementById('showUser').textContent=userGets.toFixed(6)+' '+selectedCoin+' via '+coins[selectedCoin].network; }
+window.fileUp=function(i){ if(i.files[0]){ hasProof=true; document.getElementById('fileName').textContent='✅ '+i.files[0].name; } }
+window.requestOrder=function(){ if(!calcData)return alert('Enter amount'); let w=document.getElementById('walletAddr').value; if(!w||w.length<10)return alert('Enter wallet for '+selectedCoin); if(!hasProof)return alert('Upload proof to OPay 6140854258'); pendingOrder={...calcData,wallet:w,phone:document.getElementById('custPhone').value,time:new Date().toLocaleString(),status:'PENDING'}; document.getElementById('pendingBox').innerHTML='PENDING '+pendingOrder.userGets.toFixed(6)+' '+selectedCoin+' ('+pendingOrder.network+') - Pay OPay 6140854258 N'+pendingOrder.naira.toLocaleString(); alert('Order PENDING!'); }
+window.releaseOrder=function(){ let pin=document.getElementById('adminPin').value; if(pin!==ADMIN_PIN)return alert('Wrong PIN'); if(!pendingOrder)return alert('No pending'); pendingOrder.status='RELEASED'; totalFees+=pendingOrder.fee; nairaProfit+=pendingOrder.naira*0.02; document.getElementById('feeBal').textContent='$'+totalFees.toFixed(4); document.getElementById('nairaProfit').textContent='N'+Math.round(nairaProfit).toLocaleString(); let orders=JSON.parse(localStorage.getItem('p2p_orders')||'[]'); orders.unshift(pendingOrder); localStorage.setItem('p2p_orders',JSON.stringify(orders)); document.getElementById('ordersList').innerHTML=orders.map(o=>`<div style="background:#121a26;padding:8px;border-radius:6px;margin:4px 0;font-size:11px">${o.time} - ${o.type} ${o.userGets.toFixed(4)} ${o.coin} via ${o.network} - ${o.status}</div>`).join(''); document.getElementById('pendingBox').innerHTML='Released '+pendingOrder.userGets.toFixed(6)+' '+pendingOrder.coin+'!'; if(pendingOrder.phone) window.open('https://wa.me/'+pendingOrder.phone.replace(/[^0-9]/g,'')+'?text=RELEASED '+pendingOrder.userGets.toFixed(6)+' '+pendingOrder.coin+' via '+pendingOrder.network,'_blank'); pendingOrder=null; hasProof=false; document.getElementById('fileName').textContent=''; }
+let orders=JSON.parse(localStorage.getItem('p2p_orders')||'[]'); document.getElementById('ordersList').innerHTML=orders.map(o=>`<div style="background:#121a26;padding:8px;border-radius:6px;margin:4px 0;font-size:11px">${o.time} - ${o.type} ${o.userGets.toFixed(4)} ${o.coin}</div>`).join('');
 </script>
 </body>
 </html>
