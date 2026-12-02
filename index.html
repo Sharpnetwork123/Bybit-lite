@@ -42,24 +42,27 @@ button{width:100%;padding:14px;border-radius:8px;border:none;font-weight:800;cur
 <input id="usdtOutput" readonly style="background:#121a26">
 <p class="small">⚠️ Send exactly and upload proof</p>
 <input type="file" id="proofFile" style="display:none" onchange="fileUp(this)">
-<button onclick="document.getElementById('proofFile').click()" style="background:#2a3441;border:1px solid #ffb700;color:#ffb700">📎 Upload Payment Proof (Screenshot)</button>
+<button onclick="document.getElementById('proofFile').click()" style="background:#2a3441;border:1px solid #ffb700;color:#ffb700">📎 Upload Payment Proof</button>
 <div id="fileName" class="small" style="color:#00ff88"></div>
 </div>
 
-<button onclick="doConvert()" style="background:#ffb700;color:black">✅ I Have Paid - Notify on WhatsApp Automatically</button>
-<a id="waLink" href="#" target="_blank" style="display:block;text-align:center;margin-top:10px;color:#25D366;text-decoration:none;font-weight:800">💬 Chat on WhatsApp - 09026116187</a>
-<div class="small" id="feeCount" style="text-align:center;margin-top:6px">0 orders today - Auto WhatsApp ON ✅</div>
+<button onclick="doConvert()" style="background:#ffb700;color:black">✅ I Have Paid - Notify on WhatsApp</button>
+<a id="waLink" href="https://wa.me/2349026116187" target="_blank" style="display:block;text-align:center;margin-top:10px;color:#25D366;text-decoration:none;font-weight:800">💬 Chat on WhatsApp</a>
+
+<!-- NEW INVITE BUTTON - OPTION C -->
+<button onclick="inviteFriends()" style="background:#1e252f;border:1px solid #25D366;color:#25D366;margin-top:8px">🎁 Invite Friends - Share & Earn Trust</button>
+
+<div class="small" id="feeCount" style="text-align:center;margin-top:6px">0 orders - Auto WhatsApp ON</div>
 </div>
 
 <div class="box">
 <b>Live Orders / History</b>
-<div id="history"><div class="small" style="text-align:center;padding:20px">No orders yet - Your dashboard go appear here</div></div>
+<div id="history"><div class="small" style="text-align:center;padding:20px">No orders yet</div></div>
 </div>
 
 <script>
 const MY_OPAY_NUMBER = "09026116187 - OPay - Sharpnetwork";
 const MY_WHATSAPP = "2349026116187";
-
 document.getElementById('payNumber').textContent = MY_OPAY_NUMBER;
 
 let mode='ngn2usdt', rate=1650, feeRate=0.001;
@@ -86,27 +89,32 @@ function calc(){
   document.getElementById('showUser').textContent='₦'+userGetsN.toLocaleString();
   document.getElementById('usdtOutput').value='Send '+v+' USDT → Get ₦'+userGetsN.toLocaleString();
  }
- if(calcData){
-  let msg = `Hello Boss I just paid ₦${calcData.naira.toLocaleString()} to your OPay. Abeg confirm!`;
-  document.getElementById('waLink').href = `https://wa.me/${MY_WHATSAPP}?text=${encodeURIComponent(msg)}`;
- }
 }
 function fileUp(input){if(input.files[0]){hasProof=true;document.getElementById('fileName').textContent='✅ '+input.files[0].name+' uploaded!';}}
 function doConvert(){
  if(!calcData){alert('Enter amount first');return;}
- if(!hasProof){alert('Please upload payment proof first!');return;}
+ if(!hasProof){alert('Upload proof first!');return;}
  myBalance+=calcData.fee; totalFees+=calcData.fee; conversions++;
  localStorage.setItem('lite_bal',myBalance); localStorage.setItem('lite_fee',totalFees); localStorage.setItem('lite_count',conversions);
  let h=document.getElementById('history'); let div=document.createElement('div'); div.style.cssText='background:#1e252f;border-radius:8px;padding:10px;margin-top:8px;display:flex;justify-content:space-between';
- div.innerHTML='<div><b>'+calcData.type+' - ₦'+calcData.input.toLocaleString()+'</b><br><span class=small>'+new Date().toLocaleTimeString()+'</span></div><div style=text-align:right><span style=color:#ffb700>+'+calcData.fee.toFixed(4)+' fee</span><br><span class=small>Check WhatsApp</span></div>'; h.prepend(div);
+ div.innerHTML='<div><b>'+calcData.type+' - ₦'+calcData.input.toLocaleString()+'</b><br><span class=small>'+new Date().toLocaleTimeString()+'</span></div><div style=text-align:right><span style=color:#ffb700>+'+calcData.fee.toFixed(4)+' fee</span><br><span class=small>WhatsApp sent</span></div>'; h.prepend(div);
  if(h.children.length>1 && h.children[1].textContent.includes('No orders')) h.children[1].remove();
  updateUI();
- let autoMsg = `🔔 NEW ORDER!\nAmount: ₦${calcData.naira.toLocaleString()}\nTo: ${MY_OPAY_NUMBER}\nCustomer Wants: ${calcData.userGets.toFixed(2)} USDT\nProof uploaded. Boss check OPay now!`;
+ let autoMsg = `🔔 NEW ORDER!\nAmount: ₦${calcData.naira.toLocaleString()}\nTo: ${MY_OPAY_NUMBER}\nCustomer Wants: ${calcData.userGets.toFixed(2)} USDT\nBoss check OPay now!`;
  window.open(`https://wa.me/${MY_WHATSAPP}?text=${encodeURIComponent(autoMsg)}`, '_blank');
  hasProof=false; document.getElementById('fileName').textContent='';
 }
-function updateUI(){document.getElementById('myBal').textContent='$'+myBalance.toFixed(2);document.getElementById('feeBal').textContent='$'+totalFees.toFixed(4);document.getElementById('feeCount').textContent=conversions+' orders today - Auto WhatsApp ON ✅';}
-</script>
+function updateUI(){document.getElementById('myBal').textContent='$'+myBalance.toFixed(2);document.getElementById('feeBal').textContent='$'+totalFees.toFixed(4);document.getElementById('feeCount').textContent=conversions+' orders - Auto WhatsApp ON ✅';}
 
+// INVITE FUNCTION - NO MONEY COMOT
+function inviteFriends(){
+  let inviteText = `🔥 Sharpnetwork P2P - Fast NGN to USDT!\n\nI dey use this guy for Abuja, e fast die! OPay 09026116187\n\nCheck am here: https://bybit-lite.onrender.com\n\nLegit & fast!`;
+  if (navigator.share) {
+    navigator.share({title: 'Sharpnetwork P2P', text: inviteText, url: 'https://bybit-lite.onrender.com'});
+  } else {
+    window.open(`https://wa.me/?text=${encodeURIComponent(inviteText)}`, '_blank');
+  }
+}
+</script>
 </body>
 </html>
